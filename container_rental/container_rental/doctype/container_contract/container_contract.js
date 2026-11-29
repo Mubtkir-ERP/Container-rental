@@ -85,11 +85,17 @@ function compute_end_date(frm) {
 	const unit = frm.doc.duration_unit || "Months";
 	let end_date;
 	if (unit === "Days") {
-		end_date = frappe.datetime.add_days(frm.doc.start_date, duration);
+		end_date = frappe.datetime.add_days(frm.doc.start_date, duration - 1);
 	} else if (unit === "Years") {
-		end_date = frappe.datetime.add_months(frm.doc.start_date, duration * 12);
+		end_date = frappe.datetime.add_days(
+			frappe.datetime.add_months(frm.doc.start_date, duration * 12),
+			-1
+		);
 	} else {
-		end_date = frappe.datetime.add_months(frm.doc.start_date, duration);
+		end_date = frappe.datetime.add_days(
+			frappe.datetime.add_months(frm.doc.start_date, duration),
+			-1
+		);
 	}
 	frm.set_value("end_date", end_date);
 }

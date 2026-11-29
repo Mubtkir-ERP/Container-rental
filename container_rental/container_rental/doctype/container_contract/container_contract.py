@@ -13,14 +13,18 @@ class ContainerContract(Document):
 		self.set_contract_status()
 
 	def compute_end_date(self):
-		"""The user types a duration; the end date follows from the start."""
+		"""The user types a duration; the end date follows from the start (inclusive, minus 1 day)."""
 		if not (self.start_date and self.contract_duration):
 			return
 		start = getdate(self.start_date)
 		unit = self.duration_unit or "Months"
 		months = {"Months": 1, "Years": 12}.get(unit)
-		self.end_date = add_days(start, int(self.contract_duration)) if months is None \
+		raw_end = (
+			add_days(start, int(self.contract_duration))
+			if months is None
 			else add_months(start, int(self.contract_duration) * months)
+		)
+		self.end_date = add_days(raw_end, -1)
 
 	def compute_vat(self):
 		"""Shown on the contract for the client's benefit only — the real tax
