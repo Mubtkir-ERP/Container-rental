@@ -326,6 +326,11 @@ class ContainerOrder(Document):
 		return delivery.name
 
 	@frappe.whitelist()
+	def get_sales_invoice(self):
+		"""Return the active (non-cancelled) Sales Invoice linked to this order, if any."""
+		return _get_existing_sales_invoice(self.name)
+
+	@frappe.whitelist()
 	def make_sales_invoice(self):
 		"""Draft Sales Invoice for a delivered order, carrying its data across:
 		client, rental value, containers count, the driver's sales person, the
@@ -335,6 +340,10 @@ class ContainerOrder(Document):
 		_require_roles("Customer Service", "Transfer Follow-up", "Container Manager")
 		if self.status != STATUS_DELIVERED:
 			frappe.throw(_("Invoice creation is only available after delivery is completed"))
+
+		existing = _get_existing_sales_invoice(self.name)
+		if existing:
+			frappe.throw(_("Sales Invoice {0} already exists for this order").format(existing))
 
 		item_code = _ensure_rental_item()
 		containers_count = len([c for _f, _s, c in self._container_rows() if c]) or 1
@@ -401,6 +410,44 @@ class ContainerOrder(Document):
 			else "",
 			"delivery_time": self.delivery_time or "",
 		}
+
+
+def _get_existing_sales_invoice(order_name):
+	"""Return the name of an existing non-cancelled Sales Invoice for this order, if any."""
+	if not frappe.db.has_column("Sales Invoice", "cr_container_order"):
+		return None
+	return frappe.db.get_value(
+		"Sales Invoice",
+		{"cr_container_order": order_name, "docstatus": ("!=", 2)},
+		"name",
+	)
+
+
+@frappe.whitelist()
+def bulk_make_sales_invoices(orders):
+	"""Create a separate Sales Invoice for each selected delivered order,
+	even when multiple orders belong to the same customer."""
+	_require_roles("Customer Service", "Transfer Follow-up", "Container Manager")
+	if isinstance(orders, str):
+		orders = frappe.parse_json(orders)
+	if not orders:
+		frappe.throw(_("Please select at least one order"))
+
+	created = []
+	skipped = []
+	for order_name in orders:
+		order = frappe.get_doc("Container Order", order_name)
+		if order.status != STATUS_DELIVERED:
+			skipped.append({"order": order_name, "reason": _("Not delivered")})
+			continue
+		existing = _get_existing_sales_invoice(order_name)
+		if existing:
+			skipped.append({"order": order_name, "reason": _("Already invoiced ({0})").format(existing)})
+			continue
+		inv_name = order.make_sales_invoice()
+		created.append({"order": order_name, "invoice": inv_name})
+
+	return {"created": created, "skipped": skipped}
 
 
 def _apply_party_and_tax_defaults(invoice, customer):

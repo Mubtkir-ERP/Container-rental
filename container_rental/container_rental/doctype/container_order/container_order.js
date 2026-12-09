@@ -178,16 +178,32 @@ frappe.ui.form.on("Container Order", {
 				.then(() => frm.reload_doc());
 
 		if (frm.doc.status === "Delivered") {
-			frm.add_custom_button(__("Create Sales Invoice"), () => {
-				frappe
-					.call({
-						method: "run_doc_method",
-						args: { dt: frm.doctype, dn: frm.docname, method: "make_sales_invoice" },
-					})
-					.then((r) => {
-						if (r.message) frappe.set_route("Form", "Sales Invoice", r.message);
-					});
-			}).addClass("btn-primary");
+			frm.remove_custom_button(__("Create Sales Invoice"));
+			frappe
+				.call({
+					method: "run_doc_method",
+					args: { dt: frm.doctype, dn: frm.docname, method: "get_sales_invoice" },
+				})
+				.then((inv_res) => {
+					if (inv_res.message) {
+						frm.remove_custom_button(__("Create Sales Invoice"));
+						return;
+					}
+					frm.remove_custom_button(__("Create Sales Invoice"));
+					frm.add_custom_button(__("Create Sales Invoice"), () => {
+						frappe
+							.call({
+								method: "run_doc_method",
+								args: { dt: frm.doctype, dn: frm.docname, method: "make_sales_invoice" },
+							})
+							.then((r) => {
+								if (r.message) {
+									frm.remove_custom_button(__("Create Sales Invoice"));
+									frappe.set_route("Form", "Sales Invoice", r.message);
+								}
+							});
+					}).addClass("btn-primary");
+				});
 		}
 
 		if (frm.doc.docstatus === 0 && !frm.is_dirty()) {

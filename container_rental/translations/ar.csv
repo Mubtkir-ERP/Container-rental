@@ -620,3 +620,27 @@ Withdrawal = returning the container without unloading its contents (no municipa
 {0}% of order value,{0}% من قيمة الطلب
 {0}% of order value (size {1}),{0}% من قيمة الطلب (حجم {1})
 — Summary by Status / Size / Classification —,— ملخص حسب الحالة / الحجم / التصنيف —
+
+Orders and Invoices Report,تقرير متابعة الطلبات والفواتير
+Order No,رقم الطلب
+Order Date,تاريخ الطلب
+Invoice Status,حالة الفاتورة
+Invoice No,رقم الفاتورة
+Not Invoiced,لم تصدر فاتورة
+Draft,مسودة
+Invoiced,تم الإصدار
+Total Orders,إجمالي عدد الطلبات
+Total Order Value,إجمالي قيمة الطلبات
+Total Unpaid Amount,إجمالي المبالغ غير المسددة
+Total Paid Amount,إجمالي المبالغ المسددة
+Sales Invoice {0} already exists for this order,توجد فاتورة مبيعات {0} بالفعل لهذا الطلب
+Create Sales Invoices,إنشاء فواتير مبيعات
+Please select at least one order,يرجى تحديد طلب واحد على الأقل
+"Create a separate Sales Invoice for each of the {0} selected orders?","هل تريد إنشاء فاتورة مبيعات مستقلة لكل طلب من الطلبات المحددة ({0})؟"
+Creating Sales Invoices...,جاري إنشاء فواتير المبيعات...
+Created {0} invoice(s):,تم إنشاء {0} فاتورة:
+Skipped {0} order(s):,تم تخطي {0} طلب:
+Bulk Invoice Creation,إنشاء الفواتير المتعددة
+No invoices were created,لم يتم إنشاء أي فواتير
+Not delivered,لم يتم التوصيل
+Already invoiced ({0}),مفوتر بالفعل ({0})
