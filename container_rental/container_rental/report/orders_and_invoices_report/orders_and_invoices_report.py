@@ -21,6 +21,13 @@ def get_columns():
 			"width": 150,
 		},
 		{
+			"fieldname": "customer_code",
+			"label": _("Customer Code"),
+			"fieldtype": "Link",
+			"options": "Customer",
+			"width": 140,
+		},
+		{
 			"fieldname": "client_name",
 			"label": _("Client Name"),
 			"fieldtype": "Data",
@@ -110,6 +117,7 @@ def get_data(filters):
 		f"""
 		SELECT
 			o.name AS order_no,
+			o.client AS customer_code,
 			COALESCE(cl.customer_name, o.client) AS client_name,
 			COALESCE(o.rental_start_date, DATE(o.creation)) AS order_date,
 			o.rental_value,
@@ -143,6 +151,7 @@ def get_data(filters):
 			inv_total = flt(row.invoice_total)
 			outstanding = max(0.0, flt(row.invoice_outstanding))
 			paid = max(0.0, inv_total - outstanding)
+			invoiced_unpaid = outstanding
 			if outstanding <= 0:
 				payment_status = "Paid"
 			elif paid > 0:
@@ -150,6 +159,7 @@ def get_data(filters):
 			else:
 				payment_status = "Unpaid"
 		else:
+			invoiced_unpaid = 0.0
 			rental_val = flt(row.rental_value)
 			if row.payment_received:
 				payment_status = "Paid"
@@ -169,6 +179,7 @@ def get_data(filters):
 		row["payment_status"] = payment_status
 		row["_paid_amount"] = paid
 		row["_unpaid_amount"] = outstanding
+		row["_invoiced_unpaid_amount"] = invoiced_unpaid
 		result.append(row)
 
 	return result
@@ -179,6 +190,7 @@ def get_report_summary(data):
 	total_value = sum(flt(d.get("rental_value")) for d in data)
 	total_paid = sum(flt(d.get("_paid_amount")) for d in data)
 	total_unpaid = sum(flt(d.get("_unpaid_amount")) for d in data)
+	total_invoiced_unpaid = sum(flt(d.get("_invoiced_unpaid_amount")) for d in data)
 
 	return [
 		{
@@ -198,6 +210,12 @@ def get_report_summary(data):
 			"label": _("Total Unpaid Amount"),
 			"datatype": "Currency",
 			"indicator": "Red",
+		},
+		{
+			"value": total_invoiced_unpaid,
+			"label": _("Total Invoiced & Unpaid Amount"),
+			"datatype": "Currency",
+			"indicator": "Orange",
 		},
 		{
 			"value": total_paid,

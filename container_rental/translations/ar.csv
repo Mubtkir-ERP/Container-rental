@@ -644,3 +644,5 @@ Bulk Invoice Creation,إنشاء الفواتير المتعددة
 No invoices were created,لم يتم إنشاء أي فواتير
 Not delivered,لم يتم التوصيل
 Already invoiced ({0}),مفوتر بالفعل ({0})
+Customer Code,كود العميل
+Total Invoiced & Unpaid Amount,إجمالي المبالغ المفوترة وغير المسددة
